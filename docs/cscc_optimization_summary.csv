@@ -1,0 +1,11 @@
+id,optimization,final_state,target,strict_gate,operator_validation,service_contribution
+1,Fused Qwen3.5 GDN input projection,enabled,GDN projection,Qwen3.5 dense GDN TP1,Semantics covered by full accuracy,Included in combined service result
+2,GDN prefill and state fast paths,enabled,GDN prefill/state handling,Metadata-proven pure prefill and dtype/state cases,Full accuracy passed,Included in combined service result
+3,Stride-aware flat GDN gating,enabled,GDN gating,"4096 tokens, 48 heads, fused strided view","0.2300 ms to 0.1582 ms; +31.21%; exact output",Expected TTFT/prefill contribution
+4,A3 paged GQA6 prefill,enabled,Full-attention prefill,"gfx936 BF16 Hq24 Hkv4 D256 block784; 1024-4096 query tokens; <=8 sequences","4K query/8K KV: 151.26 ms baseline, 75.52 ms AITER, 14.03 ms A3; close=True",Primary long-prefill contribution
+5,AITER GQA6 fallback,enabled fallback,Full-attention prefill,Same strict shape family with A3 precedence,"4K/4K: 48.90 ms to 36.36 ms; +25.50%; close=True",Fallback only in final hierarchy
+6,Adaptive decode split-softmax segments,enabled,Decode attention,"gfx936 BF16 Hq24 Hkv4 D256 block784","16 segments below 12K KV; 32 segments otherwise; correctness sweep passed",Decode contribution
+7,Scalar decode block-table load,disabled,Decode attention,Same decode shape,"15 completed cases exact; aggregate +10.06%; batch1/8K -2.06%; largest replay VM fault",Excluded from final service
+8,Target-generated TunableOp table,enabled,Single-request decode GEMMs,"gfx936/HIP validators and five exact M1 shapes","median sum 1.2572 ms to 0.9106 ms; +27.57%",Primary concurrency-one decode contribution
+9,Wave4 custom GEMV experiment,rejected,Decode GEMV,M1 fixed shapes,"-10.72% to -20.40% across tested shapes",Removed from final runtime
+10,Combined service optimization,enabled,End-to-end serving,Official three context buckets,"13.19/9.45/5.44 to 17.10/13.58/11.66 tok/s",+29.64%/+43.70%/+114.34%
